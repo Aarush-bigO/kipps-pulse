@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { ChevronDown, ChevronRight, CheckCircle2, Database, Globe2, ShieldCheck, Zap } from 'lucide-react'
+import { ChevronDown, ChevronRight, CheckCircle2, Database, Globe2, Mail, ShieldCheck, Zap } from 'lucide-react'
 import { TRANSLATIONS } from './i18n'
 import BentoGrid from './components/BentoGrid'
 import UseCasesSection from './components/UseCasesSection'
@@ -398,7 +398,26 @@ export default function App() {
                 {lang === 'hi' ? 'भारत (हिंदी)' : 'India (English)'}
               </button>
             </div>
-            <span>{t.footer.meta}</span>
+            <div className="flex flex-wrap items-center justify-center sm:justify-end gap-3 text-xs text-[#64748B]">
+              <span>{t.footer.meta}</span>
+              <span className="text-[#CBD5E1]" aria-hidden="true">|</span>
+              <a
+                href="https://www.linkedin.com/in/aarush-bharti-667a43324/"
+                target="_blank"
+                rel="noreferrer"
+                className="font-medium text-[#061B31] hover:text-[#533AFD] transition-colors"
+              >
+                {lang === 'hi' ? 'लिंक्डइन' : 'LinkedIn'}
+              </a>
+              <span className="text-[#CBD5E1]" aria-hidden="true">·</span>
+              <a
+                href="mailto:aarushbharti2005@gmail.com"
+                className="inline-flex items-center gap-1 font-medium text-[#061B31] hover:text-[#533AFD] transition-colors"
+              >
+                <Mail className="w-3.5 h-3.5 text-[#533AFD]" />
+                aarushbharti2005@gmail.com
+              </a>
+            </div>
           </div>
         </div>
       </footer>
