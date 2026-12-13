@@ -49,7 +49,7 @@ const STUDIO_UI = {
   en: {
     dedupeOk: 'Dedupe OK',
     gateReady: 'Decision Gate Ready',
-    gateReadySub: 'Confidence score, language detection, and step-by-step trace appear here live.',
+    gateReadySub: 'Pick any scenario above to watch live intent scoring, Kipps CMS sync, and safety routing.',
     confidenceGate: 'Confidence Gate',
     autoResolved: 'Auto-Resolved',
     humanEscalation: 'Human Escalation',
@@ -73,11 +73,15 @@ const STUDIO_UI = {
     toastOk: 'Saved to Kipps CMS & auto-resolved on WhatsApp',
     toastOffline: 'Backend offline: start FastAPI on :8000',
     toastApproved: 'Human reply dispatched via WhatsApp Agent',
+    toastFollowup: 'Follow-up nudge dispatched & synced to CMS',
+    tabTrace: 'Execution Trace',
+    tabCms: 'Kipps CMS & Actions',
+    runSelect: 'Select run',
   },
   hi: {
     dedupeOk: 'डिडुप ठीक',
     gateReady: 'निर्णय गेट तैयार',
-    gateReadySub: 'विश्वास स्कोर, भाषा पहचान और चरण-दर-चरण ट्रेस यहाँ लाइव दिखेंगे।',
+    gateReadySub: 'लाइव स्कोरिंग, किप्स सीएमएस सिंक और सुरक्षा रूटिंग देखने के लिए ऊपर कोई परिदृश्य चुनें।',
     confidenceGate: 'विश्वास गेट',
     autoResolved: 'स्वतः समाधान',
     humanEscalation: 'मानव एस्केलेशन',
@@ -101,11 +105,15 @@ const STUDIO_UI = {
     toastOk: 'किप्स सीएमएस में सेव और व्हाट्सऐप पर स्वतः हल हुआ',
     toastOffline: 'बैकएंड ऑफ़लाइन है: पोर्ट 8000 पर FastAPI शुरू करें',
     toastApproved: 'मानव उत्तर व्हाट्सऐप एजेंट से भेजा गया',
+    toastFollowup: 'फ़ॉलो-अप संदेश भेजा और सीएमएस से सिंक हुआ',
+    tabTrace: 'निष्पादन ट्रेस',
+    tabCms: 'किप्स सीएमएस और एक्शन',
+    runSelect: 'रन चुनें',
   },
 }
 
-const fmtIntent = (key, lang) => (INTENT_LABELS[key]?.[lang]) || key.replaceAll('_', ' ')
-const fmtStatus = (key, lang) => (STATUS_LABELS[key]?.[lang]) || key.replaceAll('_', ' ')
+const fmtIntent = (key, lang) => INTENT_LABELS[key]?.[lang] || key.replaceAll('_', ' ')
+const fmtStatus = (key, lang) => STATUS_LABELS[key]?.[lang] || key.replaceAll('_', ' ')
 
 export default function LiveStudio({ t, lang = 'en', onStatsChange }) {
   const [overview, setOverview] = useState({
@@ -127,6 +135,7 @@ export default function LiveStudio({ t, lang = 'en', onStatsChange }) {
   const ui = STUDIO_UI[lang] || STUDIO_UI.en
   const [track, setTrack] = useState('support')
   const [selectedRunId, setSelectedRunId] = useState(null)
+  const [rightTab, setRightTab] = useState('trace') // 'trace' | 'cms'
   const [activePreset, setActivePreset] = useState('')
   const [draftName, setDraftName] = useState('Aarav Patel')
   const [draftPhone, setDraftPhone] = useState('+919855512345')
@@ -201,8 +210,10 @@ export default function LiveStudio({ t, lang = 'en', onStatsChange }) {
       if (data.duplicate) {
         showToast(ui.toastDup, 'warn')
       } else if (data.run?.decision === 'escalated') {
+        setRightTab('cms')
         showToast(ui.toastEsc, 'warn')
       } else {
+        setRightTab('trace')
         showToast(ui.toastOk, 'ok')
       }
     } catch {
@@ -247,73 +258,77 @@ export default function LiveStudio({ t, lang = 'en', onStatsChange }) {
     try {
       await fetch(`/api/runs/${selectedRun.id}/followup`, { method: 'POST' })
       await refresh()
-      showToast('Follow-up nudge dispatched & synced to CMS', 'ok')
+      showToast(ui.toastFollowup, 'ok')
     } finally {
       setLoading(false)
     }
   }
 
+  const needsApproval = selectedRun?.decision === 'escalated' && selectedRun?.approval_status === 'pending'
+
   return (
     <section id="studio" className="bg-white border-b border-[#E3E8EE]">
       <div className="kp-container px-6 sm:px-10 py-20">
-        {/* Section Header */}
+        {/* Section Header + Track Toggle */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-          <h2 className="text-[28px] sm:text-[34px] font-light leading-[1.14] tracking-[-0.025em] text-[#061B31]">
+          <h2 className="text-[28px] sm:text-[36px] font-light leading-[1.12] tracking-[-0.028em] text-[#061B31]">
             {t.h2Bold} <span className="text-[#425466]">{t.h2Muted}</span>
           </h2>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <div className="inline-flex bg-[#F6F9FC] border border-[#E3E8EE] rounded-[4px] p-0.5 text-xs">
-              <button
-                onClick={() => setTrack('support')}
-                className={`px-3 py-1.5 rounded-[3px] font-medium transition ${
-                  track === 'support' ? 'bg-white text-[#061B31] shadow-xs' : 'text-[#425466] hover:text-[#061B31]'
-                }`}
-              >
-                {t.supportTrack}
-              </button>
-              <button
-                onClick={() => setTrack('sales')}
-                className={`px-3 py-1.5 rounded-[3px] font-medium transition ${
-                  track === 'sales' ? 'bg-white text-[#061B31] shadow-xs' : 'text-[#425466] hover:text-[#061B31]'
-                }`}
-              >
-                {t.salesTrack}
-              </button>
-            </div>
+          <div className="inline-flex bg-[#F6F9FC] border border-[#E3E8EE] rounded-[6px] p-1 text-xs shrink-0">
+            <button
+              onClick={() => setTrack('support')}
+              className={`px-3.5 py-1.5 rounded-[4px] font-medium transition ${
+                track === 'support' ? 'bg-white text-[#061B31] shadow-xs' : 'text-[#425466] hover:text-[#061B31]'
+              }`}
+            >
+              {t.supportTrack}
+            </button>
+            <button
+              onClick={() => setTrack('sales')}
+              className={`px-3.5 py-1.5 rounded-[4px] font-medium transition ${
+                track === 'sales' ? 'bg-white text-[#061B31] shadow-xs' : 'text-[#425466] hover:text-[#061B31]'
+              }`}
+            >
+              {t.salesTrack}
+            </button>
           </div>
         </div>
 
-        {/* Elevated mesh Mesh Backdrop Framing the Live SaaS Window */}
-        <div className="relative rounded-[12px] p-3 sm:p-5 bg-gradient-to-br from-[#EEF0FF] via-[#F6F9FC] to-[#FFF2EA] border border-[#E3E8EE]">
+        {/* Elevated Ambient Mesh Showcase Frame */}
+        <div
+          className="relative rounded-[14px] p-4 sm:p-6 border border-[#E3E8EE]"
+          style={{
+            background:
+              'radial-gradient(circle at 12% 10%, rgba(83,58,253,0.10), transparent 45%), radial-gradient(circle at 90% 90%, rgba(255,140,108,0.14), transparent 50%), #F8FAFC',
+          }}
+        >
           {toast && (
             <div
-              className={`absolute top-6 right-6 z-20 px-3.5 py-2 rounded-[6px] border text-xs font-medium shadow-lg ${
+              className={`absolute top-8 right-8 z-30 px-4 py-2.5 rounded-[6px] border text-xs font-medium shadow-lg backdrop-blur ${
                 toast.tone === 'err'
-                  ? 'bg-red-50 border-red-200 text-red-800'
+                  ? 'bg-red-50/95 border-red-200 text-red-800'
                   : toast.tone === 'warn'
-                  ? 'bg-amber-50 border-amber-200 text-amber-900'
-                  : 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                  ? 'bg-amber-50/95 border-amber-200 text-amber-900'
+                  : 'bg-emerald-50/95 border-emerald-200 text-emerald-900'
               }`}
             >
               {toast.text}
             </div>
           )}
 
-          {/* Floating White Browser Chrome Window */}
-          <div className="bg-white rounded-[8px] border border-[#E3E8EE] kp-float overflow-hidden">
-            {/* Window Top Bar */}
-            <div className="px-4 py-2.5 bg-[#F8FAFC] border-b border-[#E3E8EE] flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#E3E8EE]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[#E3E8EE]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[#E3E8EE]" />
-                <span className="ml-2 text-[11px] font-mono text-[#64748B]">
-                  kippspulse.local/studio · {overview.kipps_mode === 'live' ? 'LIVE backend.kipps.ai' : 'SANDBOX MIRROR'}
+          {/* Crisp Floating SaaS Application Frame */}
+          <div className="bg-white rounded-[10px] border border-[#E3E8EE] kp-float overflow-hidden">
+            {/* Calm Top Scenario Bar */}
+            <div className="px-5 py-3.5 bg-[#FAFBFD] border-b border-[#E3E8EE] flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                <span className="text-xs font-mono font-medium text-[#061B31]">kippspulse/studio</span>
+                <span className="text-[11px] font-mono text-[#64748B] px-2 py-0.5 rounded bg-white border border-[#E3E8EE]">
+                  {overview.kipps_mode === 'live' ? 'LIVE' : 'SANDBOX'}
                 </span>
               </div>
 
-              {/* Scenario Trigger Strip */}
               <div className="flex flex-wrap gap-1.5">
                 {presets.map((p) => {
                   const shortName = p.label.split(' (')[0]
@@ -335,93 +350,99 @@ export default function LiveStudio({ t, lang = 'en', onStatsChange }) {
                           p.label
                         )
                       }
-                      className={`px-2.5 py-1 rounded-[4px] border text-[11px] font-medium transition disabled:opacity-50 ${
+                      className={`px-3 py-1.5 rounded-[5px] border text-xs font-medium transition disabled:opacity-50 ${
                         isActive
-                          ? 'bg-[#533AFD] border-[#533AFD] text-white'
+                          ? 'bg-[#533AFD] border-[#533AFD] text-white shadow-xs'
                           : 'bg-white border-[#E3E8EE] text-[#061B31] hover:border-[#533AFD] hover:text-[#533AFD]'
                       }`}
                     >
-                      ▶ {shortName}
+                      {shortName}
                     </button>
                   )
                 })}
               </div>
             </div>
 
-            {/* 3-Column Interactive Light-Mode Workspace */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 h-[560px]">
-              {/* Col 1: WhatsApp Stream */}
-              <div className="lg:col-span-4 border-r border-[#E3E8EE] flex flex-col min-h-0 bg-[#FAFBFD]">
-                <div className="px-4 py-2.5 border-b border-[#E3E8EE] bg-white flex items-center justify-between shrink-0">
-                  <span className="text-xs font-semibold text-[#061B31] flex items-center gap-1.5">
+            {/* Spacious 2-Pane Split (5 cols WhatsApp | 7 cols Tabbed Inspector) */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[600px]">
+              {/* Left Pane (5 cols): Calm WhatsApp Thread */}
+              <div className="lg:col-span-5 lg:border-r border-b lg:border-b-0 border-[#E3E8EE] flex flex-col bg-[#FAFBFD] max-h-[640px]">
+                <div className="px-5 py-3 border-b border-[#E3E8EE] bg-white flex items-center justify-between shrink-0">
+                  <span className="text-xs font-semibold text-[#061B31] flex items-center gap-2">
                     <MessageSquare className="w-3.5 h-3.5 text-emerald-600" /> {t.waThread}
                   </span>
-                  <span className="text-[10px] font-mono text-[#64748B]">{lang === 'hi' ? 'हिंदी' : 'ENGLISH'}</span>
+                  <span className="text-[11px] font-mono text-[#64748B]">
+                    {selectedContact ? selectedContact.name : lang === 'hi' ? 'हिंदी' : 'ENGLISH'}
+                  </span>
                 </div>
 
-                <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3">
+                <div className="flex-1 min-h-0 overflow-y-auto p-5 space-y-3.5">
                   {activeMessages.length === 0 ? (
-                    <div className="h-full flex flex-col items-center justify-center text-center px-4">
-                      <p className="text-xs font-medium text-[#061B31]">{t.emptyWaTitle}</p>
-                      <p className="text-[11px] text-[#64748B] mt-1">{t.emptyWaSub}</p>
+                    <div className="h-full min-h-[300px] flex flex-col items-center justify-center text-center px-6">
+                      <div className="h-10 w-10 rounded-full bg-[#EEF0FF] text-[#533AFD] flex items-center justify-center mb-3">
+                        <MessageSquare className="w-4 h-4" />
+                      </div>
+                      <p className="text-sm font-medium text-[#061B31]">{t.emptyWaTitle}</p>
+                      <p className="text-xs text-[#64748B] mt-1 max-w-[240px]">{t.emptyWaSub}</p>
                     </div>
                   ) : (
-                    activeMessages.map((m) => (
+                    activeMessages.slice(-6).map((m) => (
                       <div key={m.id} className={`flex flex-col ${m.direction === 'inbound' ? 'items-start' : 'items-end'}`}>
                         <div
-                          className={`max-w-[88%] rounded-[10px] px-3 py-2 text-xs leading-relaxed border ${
+                          className={`max-w-[86%] rounded-[10px] px-3.5 py-2.5 text-[12.5px] leading-relaxed border ${
                             m.direction === 'inbound'
                               ? 'bg-white border-[#E3E8EE] text-[#061B31]'
                               : m.status === 'followup_sent'
-                              ? 'bg-sky-50 border-sky-200 text-sky-950'
+                              ? 'bg-[#F0F9FF] border-sky-200 text-[#061B31]'
                               : m.status === 'human_approved'
-                              ? 'bg-[#EEF0FF] border-indigo-200 text-[#061B31]'
-                              : 'bg-emerald-50 border-emerald-200 text-emerald-950'
+                              ? 'bg-[#EEF0FF] border-[#C7D2FE] text-[#061B31]'
+                              : 'bg-emerald-50/75 border-emerald-200 text-[#061B31]'
                           }`}
                         >
                           {m.body}
                         </div>
-                        <span className="mt-1 px-1 text-[10px] text-[#64748B]">
-                          {m.direction === 'inbound' ? 'Customer' : fmtStatus(m.status)}
-                          {m.language && m.direction !== 'inbound' ? ` · ${m.language.toUpperCase()}` : ''}
+                        <span className="text-[10px] text-[#64748B] mt-1 px-1">
+                          {fmtStatus(m.status, lang)}
+                          {m.language ? ` · ${m.language.toUpperCase()}` : ''}
                         </span>
                       </div>
                     ))
                   )}
                 </div>
 
-                <form onSubmit={handleCustomSubmit} className="shrink-0 p-3 border-t border-[#E3E8EE] bg-white space-y-2">
-                  <div className="grid grid-cols-2 gap-1.5">
+                {/* Spacious, Never-Clipped Composer */}
+                <form onSubmit={handleCustomSubmit} className="p-4 border-t border-[#E3E8EE] bg-white space-y-2.5 shrink-0">
+                  <div className="grid grid-cols-2 gap-2">
                     <input
                       id="studio-contact-name"
                       name="studio_contact_name"
                       value={draftName}
                       onChange={(e) => setDraftName(e.target.value)}
                       placeholder={t.namePlaceholder}
-                      className="bg-[#F6F9FC] border border-[#E3E8EE] rounded-[4px] px-2.5 py-1.5 text-[11px] text-[#061B31] focus:outline-none focus:border-[#533AFD]"
+                      className="bg-[#F6F9FC] border border-[#E3E8EE] rounded-[5px] px-3 py-1.5 text-xs text-[#061B31] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#533AFD]"
                     />
                     <input
                       id="studio-contact-phone"
                       name="studio_contact_phone"
                       value={draftPhone}
                       onChange={(e) => setDraftPhone(e.target.value)}
-                      placeholder="+91..."
-                      className="bg-[#F6F9FC] border border-[#E3E8EE] rounded-[4px] px-2.5 py-1.5 text-[11px] font-mono text-[#061B31] focus:outline-none focus:border-[#533AFD]"
+                      placeholder="+9198..."
+                      className="bg-[#F6F9FC] border border-[#E3E8EE] rounded-[5px] px-3 py-1.5 text-xs font-mono text-[#061B31] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#533AFD]"
                     />
                   </div>
-                  <div className="flex gap-1.5">
+                  <div className="flex gap-2">
                     <input
                       id="studio-wa-msg"
                       name="studio_wa_msg"
                       value={draftMsg}
                       onChange={(e) => setDraftMsg(e.target.value)}
                       placeholder={t.msgPlaceholder}
-                      className="flex-1 bg-[#F6F9FC] border border-[#E3E8EE] rounded-[4px] px-2.5 py-1.5 text-xs text-[#061B31] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#533AFD]"
+                      className="flex-1 bg-[#F6F9FC] border border-[#E3E8EE] rounded-[5px] px-3 py-2 text-xs text-[#061B31] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#533AFD]"
                     />
                     <button
                       type="submit"
                       disabled={loading || !draftMsg.trim()}
-                      className="px-3 py-1.5 rounded-[4px] bg-[#533AFD] hover:bg-[#4228E8] text-white text-xs font-medium flex items-center gap-1 transition disabled:opacity-40"
+                      className="px-4 py-2 rounded-[5px] bg-[#533AFD] hover:bg-[#4228E8] text-white text-xs font-medium flex items-center gap-1.5 transition disabled:opacity-40 shrink-0"
                     >
                       <Send className="w-3.5 h-3.5" /> {t.send}
                     </button>
@@ -429,56 +450,20 @@ export default function LiveStudio({ t, lang = 'en', onStatsChange }) {
                 </form>
               </div>
 
-              {/* Col 2: Decision Timeline */}
-              <div className="lg:col-span-4 border-r border-[#E3E8EE] flex flex-col min-h-0 bg-white">
-                <div className="px-4 py-2.5 border-b border-[#E3E8EE] flex items-center justify-between shrink-0">
-                  <span className="text-xs font-semibold text-[#061B31] flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-[#533AFD]" /> {t.trace}
-                  </span>
-                  {selectedRun && (
-                    <span className="text-[10px] font-mono text-[#64748B]">{selectedRun.total_latency_ms}ms · {ui.dedupeOk}</span>
-                  )}
-                </div>
-
-                {overview.runs.length > 0 && (
-                  <div className="shrink-0 px-3 py-2 border-b border-[#E3E8EE] bg-[#F8FAFC] flex gap-1.5 overflow-x-auto">
-                    {overview.runs.map((r) => (
-                      <button
-                        key={r.id}
-                        onClick={() => setSelectedRunId(r.id)}
-                        className={`shrink-0 px-2 py-1 rounded-[4px] text-[10px] font-medium border flex items-center gap-1.5 ${
-                          selectedRun?.id === r.id
-                            ? 'bg-white border-[#533AFD] text-[#533AFD]'
-                            : 'bg-white/70 border-[#E3E8EE] text-[#425466]'
-                        }`}
-                      >
-                        <span
-                          className={`h-1.5 w-1.5 rounded-full ${
-                            r.decision === 'auto_resolved' ? 'bg-emerald-500' : 'bg-amber-500'
-                          }`}
-                        />
-                        #{r.id} {fmtIntent(r.intent, lang)}
-                      </button>
-                    ))}
-                  </div>
-                )}
-
-                <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4">
-                  {!selectedRun ? (
-                    <div className="h-full flex flex-col items-center justify-center text-center px-4">
-                      <ShieldCheck className="w-6 h-6 text-[#CBD5E1] mb-2" />
-                      <p className="text-xs font-medium text-[#061B31]">{ui.gateReady}</p>
-                      <p className="text-[11px] text-[#64748B] mt-1">
-                        {ui.gateReadySub}
-                      </p>
-                    </div>
-                  ) : (
-                    <>
-                      <div className="p-3.5 rounded-[6px] bg-[#F6F9FC] border border-[#E3E8EE] space-y-2.5">
-                        <div className="flex items-center justify-between">
-                          <span className="text-[10px] font-mono uppercase text-[#64748B]">
-                            {ui.confidenceGate} (≥ {Math.round(overview.auto_resolve_threshold * 100)}%)
-                          </span>
+              {/* Right Pane (7 cols): Spacious Tabbed Inspector */}
+              <div className="lg:col-span-7 flex flex-col bg-white max-h-[640px]">
+                {/* Top Decision Bar + Run Dropdown */}
+                <div className="px-6 py-4 border-b border-[#E3E8EE] bg-[#FAFBFD]/60 flex flex-wrap items-center justify-between gap-4 shrink-0">
+                  <div className="flex items-center gap-4">
+                    <div>
+                      <div className="text-[10px] font-mono uppercase tracking-wider text-[#64748B]">
+                        {ui.confidenceGate} (≥ {Math.round(overview.auto_resolve_threshold * 100)}%)
+                      </div>
+                      <div className="flex items-baseline gap-2.5 mt-0.5">
+                        <span className="text-2xl font-light font-mono text-[#061B31]">
+                          {selectedRun ? `${Math.round(selectedRun.confidence * 100)}%` : '--'}
+                        </span>
+                        {selectedRun && (
                           <span
                             className={`px-2 py-0.5 rounded-[4px] text-[10px] font-semibold border ${
                               selectedRun.decision === 'auto_resolved'
@@ -488,40 +473,101 @@ export default function LiveStudio({ t, lang = 'en', onStatsChange }) {
                           >
                             {selectedRun.decision === 'auto_resolved' ? ui.autoResolved : ui.humanEscalation}
                           </span>
-                        </div>
-                        <div className="flex items-end justify-between">
-                          <div>
-                            <div className="text-2xl font-semibold font-mono text-[#061B31]">
-                              {Math.round(selectedRun.confidence * 100)}%
-                            </div>
-                            <div className="text-[11px] text-[#425466]">{fmtIntent(selectedRun.intent, lang)}</div>
-                          </div>
-                          <span className="px-2 py-0.5 rounded bg-white border border-[#E3E8EE] text-[10px] font-mono text-[#061B31] flex items-center gap-1">
-                            <Globe2 className="w-3 h-3 text-[#533AFD]" /> {selectedRun.language.toUpperCase()}
-                          </span>
-                        </div>
-                        <div className="h-1.5 w-full rounded-full bg-[#E3E8EE] overflow-hidden">
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2.5">
+                    {selectedRun && (
+                      <span className="text-[11px] font-mono text-[#64748B] hidden sm:inline">
+                        {selectedRun.total_latency_ms}ms · {ui.dedupeOk}
+                      </span>
+                    )}
+                    {overview.runs.length > 0 && (
+                      <select
+                        aria-label={ui.runSelect}
+                        value={selectedRun?.id || ''}
+                        onChange={(e) => setSelectedRunId(Number(e.target.value))}
+                        className="bg-white border border-[#E3E8EE] rounded-[5px] px-2.5 py-1.5 text-xs font-medium text-[#061B31] focus:outline-none focus:border-[#533AFD]"
+                      >
+                        {overview.runs.slice(0, 10).map((r) => (
+                          <option key={r.id} value={r.id}>
+                            #{r.id} · {fmtIntent(r.intent, lang)}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </div>
+                </div>
+
+                {/* Clean 2-Tab Bar with #533AFD Indicator */}
+                <div className="px-6 border-b border-[#E3E8EE] flex items-center gap-6 shrink-0 bg-white">
+                  <button
+                    onClick={() => setRightTab('trace')}
+                    className={`py-3 text-xs font-medium border-b-2 transition flex items-center gap-1.5 ${
+                      rightTab === 'trace'
+                        ? 'border-[#533AFD] text-[#061B31]'
+                        : 'border-transparent text-[#64748B] hover:text-[#061B31]'
+                    }`}
+                  >
+                    <Sparkles className="w-3.5 h-3.5 text-[#533AFD]" />
+                    {ui.tabTrace}
+                  </button>
+                  <button
+                    onClick={() => setRightTab('cms')}
+                    className={`py-3 text-xs font-medium border-b-2 transition flex items-center gap-1.5 ${
+                      rightTab === 'cms'
+                        ? 'border-[#533AFD] text-[#061B31]'
+                        : 'border-transparent text-[#64748B] hover:text-[#061B31]'
+                    }`}
+                  >
+                    <Database className="w-3.5 h-3.5 text-[#533AFD]" />
+                    {ui.tabCms}
+                    {needsApproval && (
+                      <span className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
+                    )}
+                  </button>
+                </div>
+
+                {/* Tab Content (Zero Cramping, Generous Padding) */}
+                <div className="flex-1 min-h-0 overflow-y-auto p-6">
+                  {!selectedRun ? (
+                    <div className="h-full min-h-[300px] flex flex-col items-center justify-center text-center px-6">
+                      <ShieldCheck className="w-7 h-7 text-[#CBD5E1] mb-3" />
+                      <p className="text-sm font-medium text-[#061B31]">{ui.gateReady}</p>
+                      <p className="text-xs text-[#64748B] mt-1 max-w-sm">{ui.gateReadySub}</p>
+                    </div>
+                  ) : rightTab === 'trace' ? (
+                    <div className="space-y-5">
+                      {/* Confidence Progress Bar */}
+                      <div className="flex items-center gap-3">
+                        <div className="flex-1 h-1.5 rounded-full bg-[#EEF0FF] overflow-hidden">
                           <div
-                            className={`h-full rounded-full ${
+                            className={`h-full rounded-full transition-all duration-300 ${
                               selectedRun.confidence >= overview.auto_resolve_threshold ? 'bg-emerald-500' : 'bg-amber-500'
                             }`}
                             style={{ width: `${Math.max(8, selectedRun.confidence * 100)}%` }}
                           />
                         </div>
+                        <span className="px-2 py-0.5 rounded bg-[#F6F9FC] border border-[#E3E8EE] text-[10px] font-mono text-[#061B31] flex items-center gap-1">
+                          <Globe2 className="w-3 h-3 text-[#533AFD]" /> {selectedRun.language.toUpperCase()}
+                        </span>
                       </div>
 
-                      <div className="relative pl-2">
-                        <div className="absolute left-[20px] top-3 bottom-3 w-px bg-[#E3E8EE]" />
-                        <div className="space-y-3">
+                      {/* Spacious Connected Vertical Timeline */}
+                      <div className="relative pl-1">
+                        <div className="absolute left-[17px] top-4 bottom-4 w-px bg-[#E3E8EE]" />
+                        <div className="space-y-4">
                           {selectedRun.trace.map((step, i) => {
                             const meta = STEP_META[step.step] || { en: step.step, hi: step.step, icon: ArrowRight }
                             const Icon = meta.icon
                             const isWarn = step.status === 'needs_review'
                             const isSched = step.status === 'scheduled'
                             return (
-                              <div key={i} className="relative flex gap-3 items-start">
+                              <div key={i} className="relative flex gap-4 items-start">
                                 <div
-                                  className={`relative z-10 h-6 w-6 shrink-0 rounded-full flex items-center justify-center border bg-white ${
+                                  className={`relative z-10 h-7 w-7 shrink-0 rounded-full flex items-center justify-center border bg-white ${
                                     isWarn
                                       ? 'border-amber-400 text-amber-600'
                                       : isSched
@@ -529,111 +575,97 @@ export default function LiveStudio({ t, lang = 'en', onStatsChange }) {
                                       : 'border-emerald-400 text-emerald-600'
                                   }`}
                                 >
-                                  <Icon className="w-3 h-3" />
+                                  <Icon className="w-3.5 h-3.5" />
                                 </div>
-                                <div className="min-w-0 flex-1">
+                                <div className="min-w-0 flex-1 pt-0.5">
                                   <div className="flex items-center justify-between gap-2">
-                                    <span className="text-[11px] font-semibold text-[#061B31]">{meta[lang] || meta.en}</span>
+                                    <span className="text-xs font-semibold text-[#061B31]">{meta[lang] || meta.en}</span>
                                     <span
-                                      className={`text-[10px] font-medium ${
+                                      className={`text-[11px] font-medium ${
                                         isWarn ? 'text-amber-600' : isSched ? 'text-sky-600' : 'text-emerald-600'
                                       }`}
                                     >
                                       {fmtStatus(step.status, lang)}
                                     </span>
                                   </div>
-                                  <p className="text-[10.5px] text-[#425466] leading-snug mt-0.5">{step.detail}</p>
+                                  <p className="text-xs text-[#425466] leading-relaxed mt-0.5">{step.detail}</p>
                                 </div>
                               </div>
                             )
                           })}
                         </div>
                       </div>
-                    </>
-                  )}
-                </div>
-              </div>
-
-              {/* Col 3: Kipps CMS Contact & Escalation Actions */}
-              <div className="lg:col-span-4 flex flex-col min-h-0 bg-[#FAFBFD]">
-                <div className="px-4 py-2.5 border-b border-[#E3E8EE] bg-white flex items-center justify-between shrink-0">
-                  <span className="text-xs font-semibold text-[#061B31] flex items-center gap-1.5">
-                    <Database className="w-3.5 h-3.5 text-[#533AFD]" /> {t.cmsActions}
-                  </span>
-                  <span className="text-[10px] font-mono text-[#64748B]">{overview.contacts.length} {ui.synced}</span>
-                </div>
-
-                <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3.5">
-                  {!selectedContact ? (
-                    <div className="h-full flex flex-col items-center justify-center text-center px-4">
-                      <Database className="w-6 h-6 text-[#CBD5E1] mb-2" />
-                      <p className="text-xs font-medium text-[#061B31]">{ui.cmsReady}</p>
-                      <p className="text-[11px] text-[#64748B] mt-1">
-                        {ui.cmsReadySub}
-                      </p>
                     </div>
                   ) : (
-                    <>
-                      <div className="p-3.5 rounded-[6px] bg-white border border-[#E3E8EE] space-y-2.5">
-                        <div className="flex items-start justify-between">
-                          <div>
-                            <div className="text-xs font-semibold text-[#061B31]">{selectedContact.name}</div>
-                            <div className="text-[11px] font-mono text-[#425466]">{selectedContact.phone}</div>
-                          </div>
-                          <span
-                            className={`px-2 py-0.5 rounded-[4px] text-[10px] font-semibold border ${
-                              selectedContact.status === 'escalated'
-                                ? 'bg-amber-50 border-amber-200 text-amber-800'
-                                : 'bg-emerald-50 border-emerald-200 text-emerald-700'
-                            }`}
-                          >
-                            {selectedContact.status === 'escalated' ? ui.escalated : ui.resolved}
-                          </span>
-                        </div>
-                        <div className="grid grid-cols-2 gap-2 text-[11px] pt-2 border-t border-[#E3E8EE]">
-                          <div>
-                            <span className="text-[10px] text-[#64748B] block">{ui.source}</span>
-                            <span className="text-[#061B31] font-medium capitalize">{selectedContact.source}</span>
-                          </div>
-                          <div>
-                            <span className="text-[10px] text-[#64748B] block">{ui.assignee}</span>
-                            <span className="text-[#061B31] font-medium">{selectedContact.assignee}</span>
-                          </div>
-                        </div>
-                        <div className="flex flex-wrap gap-1 pt-1">
-                          {selectedContact.tags.map((t) => (
+                    <div className="space-y-4">
+                      {/* Clean Kipps CMS Contact Card */}
+                      {selectedContact && (
+                        <div className="p-4 rounded-[8px] bg-[#FAFBFD] border border-[#E3E8EE] space-y-3">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <div className="text-sm font-semibold text-[#061B31]">{selectedContact.name}</div>
+                              <div className="text-xs font-mono text-[#425466]">{selectedContact.phone}</div>
+                            </div>
                             <span
-                              key={t}
-                              className="px-1.5 py-0.5 rounded bg-[#F6F9FC] border border-[#E3E8EE] text-[10px] font-mono text-[#425466]"
+                              className={`px-2.5 py-0.5 rounded-[4px] text-[11px] font-semibold border ${
+                                selectedContact.status === 'escalated'
+                                  ? 'bg-amber-50 border-amber-200 text-amber-800'
+                                  : 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                              }`}
                             >
-                              #{t}
+                              {selectedContact.status === 'escalated' ? ui.escalated : ui.resolved}
                             </span>
-                          ))}
-                        </div>
-                      </div>
+                          </div>
 
-                      {selectedRun && selectedRun.decision === 'escalated' && (
-                        <div className="p-3.5 rounded-[6px] bg-amber-50/70 border border-amber-300 space-y-2.5">
+                          <div className="grid grid-cols-2 gap-4 text-xs pt-2.5 border-t border-[#E3E8EE]">
+                            <div>
+                              <span className="text-[10px] uppercase tracking-wider text-[#64748B] block">{ui.source}</span>
+                              <span className="text-[#061B31] font-medium capitalize">{selectedContact.source}</span>
+                            </div>
+                            <div>
+                              <span className="text-[10px] uppercase tracking-wider text-[#64748B] block">{ui.assignee}</span>
+                              <span className="text-[#061B31] font-medium">{selectedContact.assignee}</span>
+                            </div>
+                          </div>
+
+                          <div className="flex flex-wrap gap-1.5 pt-1">
+                            {selectedContact.tags.slice(0, 5).map((tag) => (
+                              <span
+                                key={tag}
+                                className="px-2 py-0.5 rounded bg-white border border-[#E3E8EE] text-[10.5px] font-mono text-[#425466]"
+                              >
+                                #{tag}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Spacious P1 Human Handoff Drawer */}
+                      {selectedRun.decision === 'escalated' && (
+                        <div className="p-4 rounded-[8px] bg-amber-50/70 border border-amber-300 space-y-3">
                           <div className="flex items-center justify-between text-amber-900">
                             <span className="text-xs font-semibold flex items-center gap-1.5">
                               <AlertTriangle className="w-3.5 h-3.5 text-amber-600" /> {ui.handoffPacket}
                             </span>
-                            <span className="text-[10px] font-mono font-semibold text-amber-700">P1</span>
+                            <span className="text-[10px] font-mono font-semibold text-amber-700 px-1.5 py-0.5 rounded bg-amber-100">
+                              P1
+                            </span>
                           </div>
-                          <p className="text-[11px] text-amber-900/80 leading-snug">{selectedRun.handoff_reason}</p>
+                          <p className="text-xs text-amber-900/80 leading-relaxed">{selectedRun.handoff_reason}</p>
                           <textarea
                             id="studio-handoff-reply"
                             name="studio_handoff_reply"
                             rows={3}
                             value={replyEdit}
                             onChange={(e) => setReplyEdit(e.target.value)}
-                            className="w-full bg-white border border-amber-300 rounded-[4px] p-2 text-xs text-[#061B31] focus:outline-none focus:border-[#533AFD]"
+                            className="w-full bg-white border border-amber-300 rounded-[5px] p-2.5 text-xs text-[#061B31] leading-relaxed focus:outline-none focus:border-[#533AFD]"
                           />
                           {selectedRun.approval_status === 'pending' ? (
                             <button
                               disabled={loading}
                               onClick={() => handleApproval('approve')}
-                              className="w-full py-2 rounded-[4px] bg-[#533AFD] hover:bg-[#4228E8] text-white font-medium text-xs flex items-center justify-center gap-1.5 transition"
+                              className="w-full py-2.5 rounded-[5px] bg-[#533AFD] hover:bg-[#4228E8] text-white font-medium text-xs flex items-center justify-center gap-1.5 transition"
                             >
                               <CheckCircle2 className="w-3.5 h-3.5" /> {ui.approveSend}
                             </button>
@@ -645,39 +677,39 @@ export default function LiveStudio({ t, lang = 'en', onStatsChange }) {
                         </div>
                       )}
 
-                      {selectedRun && (
-                        <div className="p-3.5 rounded-[6px] bg-white border border-[#E3E8EE] space-y-2.5">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-semibold text-[#061B31]">{ui.autoFollowup}</span>
-                            <span className="text-[10px] font-mono text-[#533AFD]">
-                              {selectedRun.followup_status === 'sent' ? ui.sent : ui.scheduled}
-                            </span>
-                          </div>
-                          <p className="text-[11px] text-[#425466] leading-relaxed bg-[#F6F9FC] border border-[#E3E8EE] rounded p-2">
-                            {selectedRun.followup_message}
-                          </p>
-                          {selectedRun.followup_status !== 'sent' ? (
-                            <button
-                              disabled={loading}
-                              onClick={handleFollowup}
-                              className="w-full py-2 rounded-[4px] border border-[#533AFD] text-[#533AFD] hover:bg-[#EEF0FF] font-medium text-xs transition"
-                            >
-                              {ui.sendFollowup}
-                            </button>
-                          ) : (
-                            <div className="text-xs text-emerald-700 flex items-center gap-1.5 font-medium">
-                              <CheckCircle2 className="w-4 h-4" /> {ui.followupSynced}
-                            </div>
-                          )}
+                      {/* Spacious Automated Follow-Up Card */}
+                      <div className="p-4 rounded-[8px] bg-white border border-[#E3E8EE] space-y-3">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-semibold text-[#061B31]">{ui.autoFollowup}</span>
+                          <span className="text-[11px] font-mono text-[#533AFD]">
+                            {selectedRun.followup_status === 'sent' ? ui.sent : ui.scheduled}
+                          </span>
                         </div>
-                      )}
-                    </>
+                        <p className="text-xs text-[#425466] leading-relaxed bg-[#FAFBFD] border border-[#E3E8EE] rounded-[5px] p-3">
+                          {selectedRun.followup_message}
+                        </p>
+                        {selectedRun.followup_status !== 'sent' ? (
+                          <button
+                            disabled={loading}
+                            onClick={handleFollowup}
+                            className="w-full py-2.5 rounded-[5px] border border-[#533AFD] text-[#533AFD] hover:bg-[#EEF0FF] font-medium text-xs transition"
+                          >
+                            {ui.sendFollowup}
+                          </button>
+                        ) : (
+                          <div className="text-xs text-emerald-700 flex items-center gap-1.5 font-medium">
+                            <CheckCircle2 className="w-4 h-4" /> {ui.followupSynced}
+                          </div>
+                        )}
+                      </div>
+                    </div>
                   )}
                 </div>
               </div>
             </div>
           </div>
         </div>
+
         {/* Floating Architectural Annotated Code Strip below Live Studio */}
         <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
           {[
