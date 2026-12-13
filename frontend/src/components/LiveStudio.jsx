@@ -305,7 +305,7 @@ export default function LiveStudio({ t, lang = 'en', onStatsChange }) {
         >
           {toast && (
             <div
-              className={`absolute top-8 right-8 z-30 px-4 py-2.5 rounded-[6px] border text-xs font-medium shadow-lg backdrop-blur ${
+              className={`absolute bottom-8 right-8 z-30 px-4 py-2.5 rounded-[6px] border text-xs font-medium shadow-lg backdrop-blur ${
                 toast.tone === 'err'
                   ? 'bg-red-50/95 border-red-200 text-red-800'
                   : toast.tone === 'warn'
@@ -486,6 +486,8 @@ export default function LiveStudio({ t, lang = 'en', onStatsChange }) {
                     )}
                     {overview.runs.length > 0 && (
                       <select
+                        id="studio-run-select"
+                        name="studio_run_select"
                         aria-label={ui.runSelect}
                         value={selectedRun?.id || ''}
                         onChange={(e) => setSelectedRunId(Number(e.target.value))}
