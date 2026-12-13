@@ -1,4 +1,4 @@
-# KippsPulse — 3.5-Minute Judge Demo Script & Submission Pack
+# KippsPulse: 3.5-Minute Judge Demo Script & Submission Pack
 
 > **Event:** Kipps.AI 2026 Agentic AI Hackathon (Season 2)  
 > **Submission Form:** https://forms.gle/evkAvZajzZC7c4UFA  
@@ -20,7 +20,7 @@
 ### 0:00 – 0:30 · Hook & Problem
 - **Screen:** Hero section (`http://127.0.0.1:5173`).
 - **Say:**  
-  *"Hi, I'm Aarush Bharti from IIIT Bhopal, and this is **KippsPulse** — a multilingual, dual-channel AI workflow engine built for Kipps.AI. Most WhatsApp bots either hallucinate on high-risk refund disputes or fail to keep CMS records in sync. KippsPulse connects **Kipps WhatsApp Agent** and **Kipps CMS Contacts** through a deterministic 5-step safety pipeline."*
+  *"Hi, I'm Aarush Bharti from IIIT Bhopal, and this is **KippsPulse**, a multilingual, dual-channel AI workflow engine built for Kipps.AI. Most WhatsApp bots either hallucinate on high-risk refund disputes or fail to keep CMS records in sync. KippsPulse connects **Kipps WhatsApp Agent** and **Kipps CMS Contacts** through a deterministic 5-step safety pipeline."*
 
 ### 0:30 – 1:15 · Live Auto-Resolve Loop (Step 1 → Step 5)
 - **Screen:** Scroll smoothly past the Bento Grid & Spotlight Banner down to **Live Studio**.
@@ -31,7 +31,7 @@
 ### 1:15 – 2:10 · Pure Hindi / High-Risk Escalation + Human Approval
 - **Action:** Switch navbar language dropdown to **हिंदी** (show the entire UI switch cleanly to pure Hindi with zero mixed copy). In Live Studio, trigger **रिफंड विवाद (Refund Dispute)** (or switch back to English and trigger **Refund Dispute**).
 - **Say:**  
-  *"Now watch a high-risk Hindi refund dispute. Confidence drops below threshold and risk flags as high — so the action gate pauses automatically, prevents hallucinated promises, and opens a P1 Human Approval Drawer with a structured handoff packet and editable reply."*
+  *"Now watch a high-risk Hindi refund dispute. Confidence drops below threshold and risk flags as high, so the action gate pauses automatically, prevents hallucinated promises, and opens a P1 Human Approval Drawer with a structured handoff packet and editable reply."*
 - **Action:** Click **Approve & Send**, then click **Dispatch Follow-Up**.
 - **Say:**  
   *"One click approves and dispatches via Kipps WhatsApp Agent, logs an immutable audit event, and sends the closed-loop follow-up nudge."*
@@ -39,7 +39,7 @@
 ### 2:10 – 2:45 · Idempotency & Enterprise Sales Track
 - **Action:** Re-send the exact same message (show duplicate blocked cleanly via `idempotency_key`), then trigger **Enterprise Quote** to show AE escalation.
 - **Say:**  
-  *"Retried webhooks never create duplicate CMS contacts or double-replies. And the same engine handles B2B Sales — routing high-value enterprise quotes straight to an Account Executive."*
+  *"Retried webhooks never create duplicate CMS contacts or double-replies. And the same engine handles B2B Sales, routing high-value enterprise quotes straight to an Account Executive."*
 
 ### 2:45 – 3:30 · Production Backend & Tests
 - **Screen:** Scroll to the **Developer Infrastructure** dark section (show `/api/webhook/whatsapp`, HMAC verification, retry + circuit breaker, `/api/metrics`, `/api/events/stream`) and flash terminal running `pytest -v` (`10/10 passed`).

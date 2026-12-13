@@ -8,7 +8,7 @@ import httpx
 
 class KippsClient:
     """
-    Resilient Apple/Enterprise-grade REST adapter for Kipps.AI's dual-channel backend (https://backend.kipps.ai).
+    Resilient enterprise-grade REST adapter for Kipps.AI's dual-channel backend (https://backend.kipps.ai).
     Features:
       - Persistent keep-alive HTTP connection pool (eliminates cold TCP/TLS handshakes)
       - Full-jitter exponential backoff retries (3 attempts on 429 / 5xx / timeout)
