@@ -1,0 +1,148 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --kp-ink: #061b31;
+    --kp-muted: #425466;
+    --kp-subtle: #64748b;
+    --kp-accent: #533afd;
+    --kp-accent-hover: #4228e8;
+    --kp-tint: #f6f9fc;
+    --kp-rail: #e3e8ee;
+    --kp-navy: #0a1633;
+    --kp-navy-card: #132248;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+    font-feature-settings: "ss01", "cv01";
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    background-color: #ffffff;
+    color: var(--kp-ink);
+  }
+
+  code, pre, .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+}
+
+/* KippsPulse Architectural Margin Rails + Subtle 4-Col Vertical Guide Lines */
+.kp-container {
+  max-width: 1120px;
+  margin-left: auto;
+  margin-right: auto;
+  border-left: 1px solid #e3e8ee;
+  border-right: 1px solid #e3e8ee;
+  background-image: linear-gradient(
+    to right,
+    transparent calc(25% - 1px),
+    rgba(15, 23, 42, 0.045) calc(25% - 1px),
+    rgba(15, 23, 42, 0.045) 25%,
+    transparent 25%,
+    transparent calc(50% - 1px),
+    rgba(15, 23, 42, 0.045) calc(50% - 1px),
+    rgba(15, 23, 42, 0.045) 50%,
+    transparent 50%,
+    transparent calc(75% - 1px),
+    rgba(15, 23, 42, 0.045) calc(75% - 1px),
+    rgba(15, 23, 42, 0.045) 75%,
+    transparent 75%
+  );
+}
+
+.kp-container-dark {
+  max-width: 1120px;
+  margin-left: auto;
+  margin-right: auto;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Floating KippsPulse Product UI Multi-Layer Shadow */
+.kp-float {
+  box-shadow:
+    0 13px 27px -5px rgba(50, 50, 93, 0.18),
+    0 8px 16px -8px rgba(0, 0, 0, 0.22);
+}
+
+/* Luminous Silk Hero Ribbon Animation */
+@keyframes ribbonDrift {
+  0% {
+    transform: translate3d(0px, 0px, 0) rotate(-10deg) scale(1);
+  }
+  50% {
+    transform: translate3d(-18px, 10px, 0) rotate(-8.5deg) scale(1.04);
+  }
+  100% {
+    transform: translate3d(0px, 0px, 0) rotate(-10deg) scale(1);
+  }
+}
+
+.hero-silk-ribbon {
+  background:
+    radial-gradient(ellipse 68% 58% at 72% 24%, rgba(139, 164, 255, 0.72), transparent 65%),
+    radial-gradient(ellipse 56% 52% at 88% 42%, rgba(99, 91, 255, 0.68), transparent 60%),
+    radial-gradient(ellipse 52% 48% at 62% 58%, rgba(218, 75, 254, 0.52), transparent 62%),
+    radial-gradient(ellipse 58% 44% at 84% 72%, rgba(255, 140, 108, 0.72), transparent 64%),
+    radial-gradient(ellipse 46% 40% at 96% 84%, rgba(255, 184, 77, 0.78), transparent 62%);
+  filter: blur(28px);
+  animation: ribbonDrift 14s ease-in-out infinite;
+}
+
+/* KippsPulse Dark Gradient-Clipped Stat Numerals */
+.kp-stat-gradient {
+  background: linear-gradient(
+    68deg,
+    #e3ecf7 0%,
+    #ff8c6c 34%,
+    #da4bfe 76%,
+    #8ba4ff 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Dot Grid Background for Developer Architecture Diagram */
+.kp-dot-grid {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.22) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Animated Dashed Connector Line */
+@keyframes dashFlow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+.animate-dash {
+  stroke-dasharray: 5 5;
+  animation: dashFlow 1.4s linear infinite;
+}
+
+/* Marquee */
+@keyframes marqueeScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 32s linear infinite;
+}
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* Subtle Chevron Micro-Interaction */
+.kp-btn .chev {
+  transition: transform 0.22s cubic-bezier(0.25, 1, 0.5, 1);
+}
+.kp-btn:hover .chev {
+  transform: translateX(3px);
+}

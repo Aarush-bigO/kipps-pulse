@@ -1,0 +1,19 @@
+# Environments & Secrets
+.env
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+
+# OS
+.DS_Store
