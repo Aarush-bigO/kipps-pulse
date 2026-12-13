@@ -41,17 +41,18 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="KippsPulse: Apple/Enterprise-Grade Dual-Channel AI Agent Infrastructure",
+    title="KippsPulse: Enterprise-Grade Dual-Channel AI Agent Infrastructure",
     description="Kipps.AI Season 2 Hackathon orchestrator: HMAC-verified webhooks, SHA-256 idempotency, LLM/Policy gate, Kipps CMS sync, SQLite WAL, immutable audit ledger & SSE telemetry.",
     version="2.1.0",
     lifespan=lifespan,
 )
 
+_origins = CORS_ORIGINS or ["*"]
 app.add_middleware(GZipMiddleware, minimum_size=500)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=CORS_ORIGINS or ["*"],
-    allow_credentials=True,
+    allow_origins=_origins,
+    allow_credentials="*" not in _origins,
     allow_methods=["*"],
     allow_headers=["*"],
 )

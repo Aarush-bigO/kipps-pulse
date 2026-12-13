@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: kipps-pulse-api
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: KIPPS_MODE
+        value: sandbox
+      - key: CORS_ORIGINS
+        value: "*"
+      - key: AUTO_RESOLVE_THRESHOLD
+        value: "0.78"
+      - key: RATE_LIMIT_PER_MIN
+        value: "60"

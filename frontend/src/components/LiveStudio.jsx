@@ -112,6 +112,8 @@ const STUDIO_UI = {
   },
 }
 
+const API_BASE = (import.meta.env.VITE_API_BASE || '').replace(/\/$/, '')
+
 const fmtIntent = (key, lang) => INTENT_LABELS[key]?.[lang] || key.replaceAll('_', ' ')
 const fmtStatus = (key, lang) => STATUS_LABELS[key]?.[lang] || key.replaceAll('_', ' ')
 
@@ -150,7 +152,7 @@ export default function LiveStudio({ t, lang = 'en', onStatsChange }) {
   }
 
   const refresh = async () => {
-    const res = await fetch('/api/overview')
+    const res = await fetch(`${API_BASE}/api/overview`)
     const data = await res.json()
     setOverview(data)
     onStatsChange?.(data.stats, data.kipps_mode)
@@ -196,7 +198,7 @@ export default function LiveStudio({ t, lang = 'en', onStatsChange }) {
     setLoading(true)
     if (presetLabel) setActivePreset(presetLabel)
     try {
-      const res = await fetch('/api/webhook/whatsapp', {
+      const res = await fetch(`${API_BASE}/api/webhook/whatsapp`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -240,7 +242,7 @@ export default function LiveStudio({ t, lang = 'en', onStatsChange }) {
     if (!selectedRun) return
     setLoading(true)
     try {
-      await fetch(`/api/runs/${selectedRun.id}/approval`, {
+      await fetch(`${API_BASE}/api/runs/${selectedRun.id}/approval`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action, reply_text: replyEdit }),
@@ -256,7 +258,7 @@ export default function LiveStudio({ t, lang = 'en', onStatsChange }) {
     if (!selectedRun) return
     setLoading(true)
     try {
-      await fetch(`/api/runs/${selectedRun.id}/followup`, { method: 'POST' })
+      await fetch(`${API_BASE}/api/runs/${selectedRun.id}/followup`, { method: 'POST' })
       await refresh()
       showToast(ui.toastFollowup, 'ok')
     } finally {
